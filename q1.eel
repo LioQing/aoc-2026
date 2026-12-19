@@ -1,0 +1,41 @@
+import std.array.Array;
+import std.opt.{ Option, Some, None };
+import std.io.Io;
+import std.fs.File;
+
+let parse = fn(inp) {
+    inp.lines()..map(fn(l) l.parse(Uint).).
+};
+
+let solution_p1 = fn(inp) {
+    inp
+        .counts().
+        .iter().
+        .sorted_by(fn((_, c1), (_, c2)) c1.cmp(c2)..reverse().).
+        .take(3).
+        .map(fn((k, _)) k).
+        .product().
+};
+
+let solution_p2 = fn(inp) {
+    inp
+        .counts().
+        .iter().
+        .sorted_by_key(fn((_, c)) c).
+        .take(3).
+        .map(fn((k, _)) k).
+        .product().
+};
+
+let run = fn(inp) {
+    let inp <- case inp {
+        Option(Some(inp)) => Io.return(inp).,
+        Option(None()) => File.new("./data/q1.txt")..bind(fn(f) f.unwrap()..read_all().).,
+    };
+
+    let parsed = parse(inp).;
+    Io.println($"p1: {solution_p1(parsed)., #?}").;
+
+    let parsed = parse(inp).;
+    Io.println($"p2: {solution_p2(parsed)., #?}").
+};

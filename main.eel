@@ -1,0 +1,67 @@
+import std.res.{ Result, Ok, Err };
+import std.opt.{ Option, Some, None };
+import std.iter.Iter;
+import std.io.Io;
+
+import q1;
+import q2;
+import q3;
+import q4;
+import q5;
+import q6;
+import q7;
+import q8;
+import q9;
+import q10;
+import q11;
+import q12;
+
+let PUZZLES = [q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12];
+
+let parse_puzzle_number = fn(args) {
+    let arg <- args
+        .get(0).
+        .ok_or("Missing puzzle number, usage: aoc-2026 <puzzle-number> [--stdin]").;
+    let number <- arg
+        .try_parse(Uint).
+        .map_err(fn(e) $"Invalid puzzle number: {e}").;
+    Result.ok(number).
+};
+
+let get_puzzle_number = fn(args) case parse_puzzle_number(args). {
+    Result(Ok(n)) => Io.return(n).,
+    Result(Err(e)) => Io.println(e).,
+};
+
+let get_puzzle_input = fn(args) if args
+    .iter().
+    .any(fn(arg) { arg == "--stdin" }).
+{
+    Io.println("Enter the input (enter EOF to finish):").;
+    let inp <- Io.get_all().;
+    Io.return(Option.some(inp).).
+} else {
+    Io.return(Option.none().).
+};
+
+let start_puzzle = fn(Uint(..) as n, args) {
+    case PUZZLES.get(n - 1u). {
+        Option(None()) => Io.println($"Puzzle number out of range, must be between 1 and {PUZZLES.len().}").,
+        Option(Some(q)) => {
+            let inp <- get_puzzle_input(args).;
+            Io.println("").;
+            q.run(inp).
+        },
+    }
+};
+
+let main = fn() {
+    let args <- Io.args;
+    let puzzle_number <- get_puzzle_number(args).;
+    case puzzle_number {
+        Uint(..) => start_puzzle(puzzle_number, args).,
+        _ => Io.return(1).,
+    }
+};
+
+main().
