@@ -1,28 +1,71 @@
 import std.opt.{ Option, Some, None };
+import std.array.Array;
+import std.iter.Iter;
 import std.io.Io;
 import std.fs.File;
 
 let parse = fn(inp) {
-    unit
+    inp.lines().
+        .next().
+        .unwrap().
+        .get(0).
+        .unwrap().
+        .iter().
 };
 
 let solution_p1 = fn(inp) {
-    unit
+    let waypoints = Iter.repeat("roygbv")..flat_map(fn(s) s.iter().).;
+    inp.fold(waypoints.enumerate()., fn(acc, x) {
+            acc.drop(1)..drop_while(fn((_, y)) { x != y }).
+        }).
+        .next().
+        .unwrap().
+        .get(0).
+        .unwrap().
+        .get(0).
+        .unwrap().
 };
 
 let solution_p2 = fn(inp) {
-    unit
+    let counts = inp.counts().;
+    // let _ = inspect(counts).;
+    let ranked = counts
+        .iter().
+        .map(fn((k, _)) {
+            5 - "oygbvr"
+                    .iter().
+                    .position(fn(w) { k == w }).
+                    .unwrap().
+                    .to_int().
+        }).
+        .sorted().
+        .collect(Array).;
+    // let _ = inspect(ranked).;
+    let grouped_score = counts
+        .values().
+        .map(fn(v) { (v.to_int(). - 1) * 6 }).
+        .sum().;
+    let between_score = Iter
+        .once(0).
+        .chain(ranked.iter().).
+        .map_windows(2, fn(window) {
+            let [x, y] = window.collect(Array).;
+            x + 6 - y
+        }).
+        .sum().;
+    // let _ = inspect((grouped_score, between_score)).;
+    grouped_score + between_score
 };
 
 let run = fn(inp) {
     let inp <- case inp {
         Option(Some(inp)) => Io.return(inp).,
-        Option(None()) => File.new("./data/q.txt")..bind(fn(f) f.unwrap()..read_all().).,
+        Option(None()) => File.new("./data/q2.txt")..bind(fn(f) f.unwrap()..read_all().).,
     };
 
     let parsed = parse(inp).;
     Io.println($"p1: {solution_p1(parsed)., ?}").;
 
-    let parsed = parse(inp);
+    let parsed = parse(inp).;
     Io.println($"p2: {solution_p2(parsed)., ?}").
 };
