@@ -23,6 +23,6 @@ let run = fn(inp) {
     let parsed = parse(inp).;
     Io.println($"p1: {solution_p1(parsed)., ?}").;
 
-    let parsed = parse(inp);
+    let parsed = parse(inp).;
     Io.println($"p2: {solution_p2(parsed)., ?}").
 };
