@@ -1,23 +1,80 @@
 import std.opt.{ Option, Some, None };
+import std.array.Array;
+import std.collections.Set;
+import std.iter.Iter;
 import std.io.Io;
 import std.fs.File;
 
 let parse = fn(inp) {
-    unit
+    inp.lines().
+        .map(fn(l) l
+            .iter().
+            .map(fn(x) { x == '#' }).
+            .collect(Array).
+        ).
+        .collect(Array).
+};
+
+let at = fn(Array(..) as map, y, x) {
+    let row <- map.get(y).;
+    let val <- row.get(x).;
+    Option.some(val).
+};
+
+let is_square = fn(Array(..) as map, y, x, side) {
+    at(map, y - side, x - side)..unwrap_or(false).
+        && at(map, y - side, x)..unwrap_or(false).
+        && at(map, y, x - side)..unwrap_or(false).
 };
 
 let solution_p1 = fn(inp) {
-    unit
+    inp.iter()..enumerate()..map(fn((y, row)) {
+        row.iter()..enumerate()..map(fn((x, br)) {
+            if br {
+                let y = y.to_int().;
+                let x = x.to_int().;
+                let min_side = y.min(x).;
+                Iter.range(1, min_side + 1)..map(fn(side) {
+                    if is_square(inp, y, x, side). { 1 } else { 0 }
+                })..sum().
+            } else {
+                0
+            }
+        })..sum().
+    })..sum().
 };
 
 let solution_p2 = fn(inp) {
-    unit
+    let trees = inp.iter()..enumerate()..flat_map(fn((y, row)) {
+        row.iter()..enumerate()..filter_map(fn((x, value)) {
+            value.then_some((y.to_int()., x.to_int().)).
+        }).
+    })..collect(Array).;
+
+    let edges = trees.iter()..enumerate()..flat_map(fn((i, (y1, x1))) {
+        // let _ = inspect($"{i}/{trees.len().}").;
+        trees.iter()..filter_map(fn((y2, x2)) {
+            if y2 > y1 && x2 >= x1 {
+                Option.some((y1, x1, y2, x2)).
+            } else {
+                Option.none().
+            }
+        }).
+    })..collect(Set).;
+
+    edges.iter()..map(fn((y1, x1, y2, x2)) {
+        let (vy, vx) = (y2 - y1, x2 - x1);
+        let (ovy, ovx) = (-1 * vx, vy);
+        let (y3, x3) = (y1 + ovy, x1 + ovx);
+        let (y4, x4) = (y2 + ovy, x2 + ovx);
+        if edges.contains((y3, x3, y4, x4)). { 1 } else { 0 }
+    })..sum().
 };
 
 let run = fn(inp) {
     let inp <- case inp {
         Option(Some(inp)) => Io.return(inp).,
-        Option(None()) => File.new("./data/q.txt")..bind(fn(f) f.unwrap()..read_all().).,
+        Option(None()) => File.new("./data/q3.txt")..bind(fn(f) f.unwrap()..read_all().).,
     };
 
     let parsed = parse(inp).;
@@ -26,3 +83,27 @@ let run = fn(inp) {
     let parsed = parse(inp).;
     Io.println($"p2: {solution_p2(parsed)., ?}").
 };
+
+// #...#
+// .....
+// .....
+// .....
+// #...#
+//
+// ..#...
+// .....#
+// ......
+// .#....
+// ....#.
+//
+// ....#..
+// .......
+// ..#...#
+// .......
+// ....#..
+//
+// ......#.
+// ...#....
+// ........
+// .......#
+// ....#...
